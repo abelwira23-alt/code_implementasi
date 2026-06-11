@@ -1,0 +1,30 @@
+<launch>
+  <!-- ===================================================== -->
+  <!--  Global Planner Only - test path tanpa gerakkan motor -->
+  <!--  Aman dijalankan di kapal saat di air/darat:           -->
+  <!--    - waypoint_loader: baca YAML -> /waypoints/raw     -->
+  <!--    - global_planner_ifds: IFDS -> /waypoints/mission_1/in -->
+  <!--  Tidak ada mission_control, OA, atau control.          -->
+  <!--  Motor pasti DIAM.                                     -->
+  <!-- ===================================================== -->
+
+  <arg name="rosbridge_port" default="9090" doc="Port WebSocket Web UI (opsional)"/>
+  <arg name="with_rosbridge" default="false" doc="true = ikut start rosbridge supaya Web UI bisa konek"/>
+
+  <node pkg="lss_autonomy" type="waypoint_loader.py" name="waypoint_loader" output="screen">
+    <param name="waypoints_file" value="$(find lss_autonomy)/config/waypoints.yaml"/>
+  </node>
+
+  <node pkg="lss_autonomy" type="global_planner.py" name="global_planner_ifds" output="screen">
+    <rosparam file="$(find lss_autonomy)/config/static_obstacles.yaml" command="load"/>
+    <param name="safeAug" value="2.0"/>
+  </node>
+
+  <group if="$(arg with_rosbridge)">
+    <include file="$(find rosbridge_server)/launch/rosbridge_websocket.launch">
+      <arg name="port" value="$(arg rosbridge_port)"/>
+    </include>
+  </group>
+
+  <param name="use_sim_time" value="false"/>
+</launch>

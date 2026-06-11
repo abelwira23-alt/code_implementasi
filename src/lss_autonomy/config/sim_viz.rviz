@@ -1,0 +1,60 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+  - Class: rviz/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+      Color: 160; 160; 164
+      Plane: XY
+    - Class: rviz/Path
+      Name: Path
+      Enabled: true
+      Topic: /waypoints/mission_1/in
+      Color: 0; 255; 0
+      Line Width: 0.05
+    - Class: rviz/Pose
+      Name: Kapal
+      Enabled: true
+      Topic: /fake_boat/pose
+      Color: 255; 85; 0
+      Shaft Length: 1.5
+      Head Length: 0.8
+      Shaft Radius: 0.2
+      Head Radius: 0.4
+    - Class: rviz/Pose
+      Name: Obstacle1
+      Enabled: true
+      Topic: /fake_boat/dyn_obs1
+      Color: 255; 0; 0
+      Shaft Length: 0.5
+      Head Length: 0.3
+      Shaft Radius: 0.1
+      Head Radius: 0.2
+    - Class: rviz/Pose
+      Name: Obstacle2
+      Enabled: true
+      Topic: /fake_boat/dyn_obs2
+      Color: 255; 0; 0
+      Shaft Length: 0.5
+      Head Length: 0.3
+      Shaft Radius: 0.1
+      Head Radius: 0.2
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: world
+    Frame Rate: 30
+  Tools:
+    - Class: rviz/MoveCamera
+  Views:
+    Current:
+      Class: rviz/TopDownOrtho
+      Name: Top-down
+      Scale: 10
+      X: -40
+      Y: -25

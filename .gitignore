@@ -1,0 +1,21 @@
+# ROS catkin build artifacts
+build/
+devel/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Backup & temp
+*.backup
+*.save
+*.bak
+*~
+
+# Editor
+.vscode/
+*.swp
+
+# Claude Code internal
+.claude/

@@ -1,0 +1,26 @@
+# =====================================================
+#  Obstacle statis untuk IFDS-Yao global planner
+# =====================================================
+# Format: list of {x, y, r}
+#   x, y = posisi obstacle di koordinat lokal XY (meter)
+#   r    = jari-jari obstacle + margin keselamatan (meter)
+#
+# Catatan koordinat:
+#   - Konversi GPS -> XY mengikuti referensi D8 ITS di waypoint_loader.py
+#     (LAT_CENTER, LON_CENTER pakai bounding box yang sama).
+#   - x positif = Timur, y positif = Utara
+#   - Untuk hitung XY dari GPS sebuah pelampung:
+#       lat, lon = -7.286xxx, 112.795xxx
+#       y =  113321 * (LON_CENTER - lon)
+#       x =  111000 * (LAT_CENTER - lat)
+#       lalu negate keduanya: x, y = -y, -x
+#
+# Contoh isian (UNCOMMENT lalu sesuaikan saat siap):
+#static_obstacles:
+#  - {x: -10.0, y: -15.0, r: 0.8}   # pelampung 1
+#  - {x: -20.0, y: -22.0, r: 0.8}   # pelampung 2
+#  - {x: -32.0, y:  -8.5, r: 1.0}   # boat lain (statis)
+
+static_obstacles:
+  - {x: -42.44, y: 12.71, r: 0.5}   # pelampung 1 (GPS: -7.286778, 112.796062)
+  - {x: -41.42, y:  3.72, r: 0.5}   # pelampung 2 (GPS: -7.286859, 112.796071)

@@ -1,0 +1,89 @@
+<launch>
+  <!-- ===================================================== -->
+  <!--  LSS USV Launch (arsitektur IFDS + ILOS + Fuzzy DOA)  -->
+  <!--                                                        -->
+  <!--  (default)  -> hardware (indoor atau outdoor otomatis) -->
+  <!--               fake_pose aktif saat GPS tidak fix,      -->
+  <!--               otomatis nonaktif saat GPS fix tersedia  -->
+  <!--               obstacle_avoidance mode hardware (kamera) -->
+  <!--                                                        -->
+  <!--  sim:=true  -> simulasi laptop (fake_pose + enable_dyn_obs) -->
+  <!--               obstacle_avoidance mode sim (fake_pose state)  -->
+  <!--               Tidak ada serial, tidak ada boat_tf.py   -->
+  <!--                                                        -->
+  <!--  Outdoor: jalankan MAVROS di terminal terpisah:        -->
+  <!--    roslaunch mavros apm.launch fcu_url:=/dev/ttyACM0:57600 -->
+  <!-- ===================================================== -->
+
+  <arg name="sim"            default="false" doc="true=simulasi penuh (tanpa serial)"/>
+  <arg name="rosbridge_port" default="9090"  doc="Port WebSocket Web UI"/>
+
+  <!-- ===== SELALU AKTIF ===== -->
+
+  <include file="$(find rosbridge_server)/launch/rosbridge_websocket.launch">
+    <arg name="port" value="$(arg rosbridge_port)"/>
+  </include>
+
+  <node pkg="lss_autonomy" type="waypoint_loader.py" name="waypoint_loader" output="screen">
+    <param name="waypoints_file" value="$(find lss_autonomy)/config/waypoints.yaml"/>
+  </node>
+
+  <node pkg="lss_autonomy" type="global_planner.py" name="global_planner_ifds" output="screen">
+    <rosparam file="$(find lss_autonomy)/config/static_obstacles.yaml" command="load"/>
+    <param name="safeAug" value="2.0"/>
+  </node>
+
+  <node pkg="lss_autonomy" type="mission_control.py" name="mission_manager_node" output="screen"/>
+
+  <!-- ===== MODE SIMULASI (sim:=true) ===== -->
+  <!-- fake_pose dengan dynamic obstacles aktif + obstacle_avoidance sim mode -->
+  <group if="$(arg sim)">
+    <node pkg="lss_autonomy" type="fake_pose.py" name="fake_pose" output="screen">
+      <param name="waypoints_file" value="$(find lss_autonomy)/config/waypoints.yaml"/>
+      <param name="enable_dyn_obs" value="true"/>
+      <param name="dyn1_x"  value="-34.0"/>
+      <param name="dyn1_y0" value="-5.9"/>
+      <param name="dyn1_v"  value="0.45"/>
+      <param name="dyn2_x"  value="-34.0"/>
+      <param name="dyn2_y0" value="-39.2"/>
+      <param name="dyn2_v"  value="-0.10"/>
+    </node>
+
+    <node pkg="lss_autonomy" type="obstacle_avoidance.py" name="obstacle_avoidance" output="screen">
+      <param name="sim_mode" value="true"/>
+    </node>
+  </group>
+
+  <!-- ===== MODE HARDWARE (default, sim:=false) ===== -->
+  <!-- fake_pose tanpa dynamic obstacles (auto-diam saat GPS fix) -->
+  <!-- obstacle_avoidance mode hardware (subscribe kamera) -->
+  <group unless="$(arg sim)">
+    <node pkg="lss_autonomy" type="fake_pose.py" name="fake_pose" output="screen">
+      <param name="waypoints_file" value="$(find lss_autonomy)/config/waypoints.yaml"/>
+      <param name="enable_dyn_obs" value="false"/>
+      <param name="dyn1_x"  value="-34.0"/>
+      <param name="dyn1_y0" value="-5.9"/>
+      <param name="dyn1_v"  value="0.45"/>
+      <param name="dyn2_x"  value="-34.0"/>
+      <param name="dyn2_y0" value="-39.2"/>
+      <param name="dyn2_v"  value="-0.10"/>
+    </node>
+
+    <!-- boat_tf.py: idle saat indoor (GPS tidak fix), aktif saat outdoor -->
+    <node pkg="lss_localization" type="boat_tf.py"             name="boat_localization"   output="screen"/>
+    <node pkg="lss_localization" type="monitoring_publisher.py" name="telemetry_publisher" output="screen"/>
+
+    <!-- Serial thruster -->
+    <node pkg="lss_controller" type="differential_control.py" name="control" output="screen"/>
+
+    <!-- Obstacle avoidance mode hardware (kamera real) -->
+    <node pkg="lss_autonomy" type="obstacle_avoidance.py" name="obstacle_avoidance" output="screen">
+      <param name="sim_mode" value="false"/>
+    </node>
+
+    <!-- Vision node (kamera — selalu aktif di hardware mode) -->
+    <node pkg="lss_vision" type="vision.py" name="lss_vision_node" output="screen"/>
+  </group>
+
+  <param name="use_sim_time" value="false"/>
+</launch>
